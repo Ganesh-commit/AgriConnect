@@ -37,12 +37,12 @@ const LoginPage = () => {
 
   useEffect(() => {
     authService
-      .getAuthProviders()
+      .getProviders()
       .then((res) => {
         const srv = res.data?.data || {};
         setProviders({
-          firebasePhoneOtp: Boolean(FIREBASE_API_KEY || srv.firebasePhoneOtp),
-          googleOAuth: Boolean(GOOGLE_CLIENT_ID || srv.googleOAuth)
+          firebasePhoneOtp: Boolean(FIREBASE_API_KEY || srv.firebaseOtpEnabled || srv.firebasePhoneOtp),
+          googleOAuth: Boolean(GOOGLE_CLIENT_ID || srv.googleOAuthEnabled || srv.googleOAuth)
         });
       })
       .catch(() => {});
@@ -90,7 +90,7 @@ const LoginPage = () => {
     }
   };
 
-  const handleQuickDemoLogin = async (demoEmail, demoRole) => {
+  const handleQuickDemoLogin = async (demoEmail) => {
     try {
       setSubmitting(true);
       setError('');
@@ -129,7 +129,7 @@ const LoginPage = () => {
             <button
               type="button"
               disabled={submitting}
-              onClick={() => handleQuickDemoLogin('ramesh.farmer@agriconnect.com', 'farmer')}
+              onClick={() => handleQuickDemoLogin('ramesh.farmer@agriconnect.com')}
               className="px-2 py-2 text-xs font-bold bg-white text-emerald-800 rounded-xl border border-emerald-200 hover:bg-emerald-100/60 shadow-xs transition-colors flex flex-col items-center gap-1"
             >
               <UserCheck size={16} />
@@ -138,7 +138,7 @@ const LoginPage = () => {
             <button
               type="button"
               disabled={submitting}
-              onClick={() => handleQuickDemoLogin('priya.buyer@agriconnect.com', 'buyer')}
+              onClick={() => handleQuickDemoLogin('priya.buyer@agriconnect.com')}
               className="px-2 py-2 text-xs font-bold bg-white text-emerald-800 rounded-xl border border-emerald-200 hover:bg-emerald-100/60 shadow-xs transition-colors flex flex-col items-center gap-1"
             >
               <ShoppingBag size={16} />
@@ -147,7 +147,7 @@ const LoginPage = () => {
             <button
               type="button"
               disabled={submitting}
-              onClick={() => handleQuickDemoLogin('admin@agriconnect.com', 'admin')}
+              onClick={() => handleQuickDemoLogin('admin@agriconnect.com')}
               className="px-2 py-2 text-xs font-bold bg-white text-emerald-800 rounded-xl border border-emerald-200 hover:bg-emerald-100/60 shadow-xs transition-colors flex flex-col items-center gap-1"
             >
               <Shield size={16} />
@@ -279,8 +279,12 @@ const LoginPage = () => {
                   onClick={async () => {
                     try {
                       const res = await authService.firebasePhoneLogin(phoneForm);
-                      const { token, user: loggedUser } = res.data.data;
-                      setSession(token, loggedUser);
+                      const receivedToken = res.data?.token || res.data?.data?.token;
+                      const loggedUser = res.data?.data?.user;
+                      if (!receivedToken || !loggedUser) {
+                        throw new Error('Invalid authentication response from server.');
+                      }
+                      setSession(receivedToken, loggedUser);
                       setShowPhoneModal(false);
                       handleLoginSuccess(loggedUser);
                     } catch (err) {

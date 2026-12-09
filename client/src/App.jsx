@@ -10,6 +10,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import RoleRoute from './components/common/RoleRoute';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import FloatingChatbot from './components/ai/FloatingChatbot';
 
 // Public & General Pages (eagerly loaded)
@@ -60,7 +61,8 @@ function App() {
             <div className="flex flex-col min-h-screen bg-[#FBFBFA]">
               <Navbar />
               <main className="flex-1">
-                <Suspense fallback={<PageLoader />}>
+                <ErrorBoundary>
+                  <Suspense fallback={<PageLoader />}>
                   <Routes>
                     {/* Public Routes */}
                     <Route path="/" element={<LandingPage />} />
@@ -117,6 +119,7 @@ function App() {
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
+                </ErrorBoundary>
               </main>
               <Footer />
               <FloatingChatbot />
